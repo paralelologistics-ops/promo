@@ -430,6 +430,18 @@
           const descuento = precioOriginal > 0 ? Math.round((1 - precioDescuento / precioOriginal) * 100) : 0;
           window.productos.push({referencia,talla,precioOriginal,imagen,precioDescuento,descuento,inventario,categoria});
         }
+        // Agrupar las filas por referencia para mostrar cada producto una sola vez.
+        const productosPorReferencia = new Map();
+        window.productos.forEach(prod => {
+          const existente = productosPorReferencia.get(prod.referencia);
+          if (existente) {
+            existente.inventario += prod.inventario;
+          } else {
+            productosPorReferencia.set(prod.referencia, { ...prod });
+          }
+        });
+        window.productos = Array.from(productosPorReferencia.values());
+
         renderProducts(window.productos);
         setupSearch(window.productos);
         renderCategoryButtons(window.productos);
@@ -449,7 +461,6 @@
           </div>
           <div class="product-info">
             <div class="product-title">${prod.referencia}</div>
-            <div class="product-size">Talla: ${prod.talla}</div>
             <div class="product-stock">
   ${
     prod.inventario === 1
@@ -464,7 +475,7 @@
               <span class="current-price">$${prod.precioDescuento.toLocaleString()}</span>
               <span class="discount-badge">${prod.descuento}% OFF</span>
             </div>
-           <a href="https://wa.me/573011951675?text=Hola%20Paralelo,%20quiero%20comprar%20${encodeURIComponent(prod.referencia)}%20(Talla:%20${encodeURIComponent(prod.talla)})%20del%20BLACK%20FRIDAY%20PARALELO" 
+           <a href="https://wa.me/573011951675?text=Hola%20Paralelo,%20quiero%20comprar%20${encodeURIComponent(prod.referencia)}%20del%20BLACK%20FRIDAY%20PARALELO" 
                class="buy-button">¡APROVECHAR DESCUENTO!</a>
           </div>
         </div>
@@ -476,7 +487,7 @@
       let searchTimeout;
       function filterProducts(term) {
         if (!term) { renderProducts(productos); return; }
-        const filtered = productos.filter(p => p.referencia.toLowerCase().includes(term.toLowerCase()) || p.talla.toLowerCase().includes(term.toLowerCase()));
+        const filtered = productos.filter(p => p.referencia.toLowerCase().includes(term.toLowerCase()));
         renderProducts(filtered);
       }
       searchInput.addEventListener('input', e => {
